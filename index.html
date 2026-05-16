@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Solar SOP — Agent Reference Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --sun: #F5A623;
+    --sun-light: #FFF3DC;
+    --sun-dark: #C07D0A;
+    --bg: #0F1117;
+    --bg2: #181C27;
+    --bg3: #222840;
+    --card: #1A1F30;
+    --border: #2A3050;
+    --text: #E8EAF0;
+    --muted: #8892AA;
+    --green: #2ECC8A;
+    --green-bg: #0D2B1F;
+    --blue: #4E8EFF;
+    --blue-bg: #0D1B35;
+    --red: #FF5F5F;
+    --red-bg: #2B0D0D;
+    --yellow: #F5C842;
+    --yellow-bg: #2B2200;
+    --sidebar-w: 260px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+
+  /* TOP BAR */
+  .topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100}
+  .topbar-logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem;color:var(--sun)}
+  .topbar-logo span{font-size:1.4rem}
+  .topbar-sub{color:var(--muted);font-size:.8rem;margin-left:4px;font-weight:400}
+  .hamburger{display:none;background:none;border:none;cursor:pointer;color:var(--text);font-size:1.4rem;margin-left:auto}
+
+  /* LAYOUT */
+  .layout{display:flex;flex:1;min-height:0}
+
+  /* SIDEBAR */
+  .sidebar{width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--border);padding:16px 0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;flex-shrink:0}
+  .sidebar::-webkit-scrollbar{width:4px}
+  .sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+  .sidebar-section{padding:8px 16px 4px;font-size:.68rem;font-weight:700;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin-top:8px}
+  .sidebar a{display:flex;align-items:center;gap:8px;padding:7px 20px;font-size:.83rem;color:var(--muted);text-decoration:none;transition:all .15s;border-left:2px solid transparent}
+  .sidebar a:hover{color:var(--text);background:var(--bg3);border-left-color:var(--border)}
+  .sidebar a.active{color:var(--sun);background:rgba(245,166,35,.07);border-left-color:var(--sun);font-weight:600}
+  .sidebar-icon{font-size:.95rem;width:18px;text-align:center}
+
+  /* MAIN */
+  main{flex:1;padding:32px 40px;max-width:900px;overflow-x:hidden}
+  .page{display:none}
+  .page.active{display:block;animation:fadeIn .2s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* PAGE HEADER */
+  .page-header{margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+  .page-header h1{font-size:1.6rem;font-weight:700;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .page-header p{color:var(--muted);font-size:.9rem}
+  .badge{display:inline-block;font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:20px;letter-spacing:.06em;margin-left:8px;vertical-align:middle}
+  .badge-new{background:var(--green-bg);color:var(--green);border:1px solid var(--green)}
+
+  /* CARDS GRID */
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:28px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;cursor:pointer;transition:all .15s;text-decoration:none;color:var(--text);display:block}
+  .card:hover{border-color:var(--sun);transform:translateY(-2px);box-shadow:0 4px 20px rgba(245,166,35,.12)}
+  .card-icon{font-size:1.6rem;margin-bottom:10px}
+  .card-title{font-weight:600;font-size:.9rem;margin-bottom:4px}
+  .card-desc{font-size:.78rem;color:var(--muted)}
+  .card-arrow{font-size:.75rem;color:var(--sun);margin-top:8px;display:block}
+
+  /* ALERT BOX */
+  .alert{border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:.85rem;display:flex;gap:10px;align-items:flex-start;border:1px solid}
+  .alert-icon{font-size:1rem;flex-shrink:0;margin-top:1px}
+  .alert strong{display:block;margin-bottom:2px;font-weight:600}
+  .alert-warn{background:var(--yellow-bg);border-color:#5a4200;color:#f0d060}
+  .alert-info{background:var(--blue-bg);border-color:#1a3a7a;color:#90b8ff}
+  .alert-success{background:var(--green-bg);border-color:#0d4a30;color:#5de8a8}
+  .alert-danger{background:var(--red-bg);border-color:#5a0000;color:#ff9090}
+
+  /* SECTION BLOCKS */
+  .section{margin-bottom:28px}
+  .section-title{font-size:1rem;font-weight:700;margin-bottom:12px;color:var(--sun);display:flex;align-items:center;gap:8px}
+
+  /* STEPS */
+  .steps{display:flex;flex-direction:column;gap:10px}
+  .step{display:flex;gap:14px;align-items:flex-start}
+  .step-num{width:28px;height:28px;border-radius:50%;background:var(--sun);color:#000;font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+  .step-body{flex:1;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-size:.85rem;line-height:1.6}
+  .step-body strong{color:var(--sun)}
+
+  /* TABLE */
+  table{width:100%;border-collapse:collapse;font-size:.83rem;margin-bottom:16px}
+  th{background:var(--bg3);color:var(--muted);font-weight:600;text-align:left;padding:8px 12px;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--border)}
+  td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:var(--bg3)}
+
+  /* PORTAL LINK */
+  .portal-link{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:10px;font-size:.83rem}
+  .portal-link a{color:var(--blue);text-decoration:none;word-break:break-all}
+  .portal-link a:hover{text-decoration:underline}
+  .portal-link-label{font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-right:4px;flex-shrink:0}
+
+  /* PASSWORD BOX */
+  .pw-box{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:14px;font-family:'DM Mono',monospace;font-size:.9rem}
+  .pw-label{font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;font-family:'DM Sans',sans-serif}
+  .pw-val{color:var(--yellow);font-size:1rem}
+
+  /* TIER PILLS */
+  .tier-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+  .tier-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px}
+  .tier-card h3{font-size:.9rem;font-weight:700;margin-bottom:8px}
+  .tier-card ul{list-style:none;font-size:.8rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+  .tier-card ul li::before{content:"• ";color:var(--sun)}
+  .tier-100{border-color:#2ECC8A44}
+  .tier-57{border-color:#4E8EFF44}
+  .tier-sun{border-color:#F5A62344}
+
+  /* FORMULA BOX */
+  .formula{background:var(--bg3);border-left:3px solid var(--sun);border-radius:0 8px 8px 0;padding:12px 16px;margin-bottom:12px;font-size:.85rem}
+  .formula-title{font-weight:700;font-size:.8rem;color:var(--sun);margin-bottom:4px}
+  .formula-val{font-family:'DM Mono',monospace;font-size:.95rem;color:var(--text)}
+  .formula-ex{font-size:.75rem;color:var(--muted);margin-top:4px}
+
+  /* kWH CALCULATOR */
+  .calc-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px}
+  .calc-box h2{font-size:1rem;font-weight:700;margin-bottom:14px;color:var(--sun)}
+  .calc-input-row{display:flex;gap:10px;margin-bottom:16px;align-items:center}
+  .calc-input{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-size:.95rem;font-family:'DM Sans',sans-serif;width:200px;outline:none}
+  .calc-input:focus{border-color:var(--sun)}
+  .calc-btn{background:var(--sun);color:#000;border:none;border-radius:8px;padding:10px 20px;font-weight:700;font-size:.85rem;cursor:pointer;transition:background .15s}
+  .calc-btn:hover{background:var(--sun-dark)}
+  .calc-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+  .calc-result{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px}
+  .calc-result-label{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+  .calc-result-val{font-size:1.1rem;font-weight:700;color:var(--sun);font-family:'DM Mono',monospace}
+  .calc-result-sub{font-size:.7rem;color:var(--muted);margin-top:2px}
+
+  /* CHECKLIST */
+  .checklist{display:flex;flex-direction:column;gap:8px}
+  .checklist-item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px 14px;cursor:pointer;transition:all .15s;user-select:none}
+  .checklist-item:hover{border-color:var(--sun);background:var(--bg3)}
+  .checklist-item.checked{border-color:var(--green);background:var(--green-bg)}
+  .checklist-item.checked .check-label{color:var(--muted);text-decoration:line-through}
+  .check-box{width:20px;height:20px;border-radius:5px;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.75rem;transition:all .15s}
+  .checklist-item.checked .check-box{background:var(--green);border-color:var(--green);color:#000}
+  .check-label{font-size:.85rem}
+  .checklist-progress{margin-bottom:16px}
+  .progress-bar{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;margin-top:6px}
+  .progress-fill{height:100%;background:var(--green);border-radius:3px;transition:width .3s ease}
+  .progress-text{font-size:.78rem;color:var(--muted)}
+  .checklist-reset{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:8px 16px;font-size:.8rem;cursor:pointer;margin-top:12px;transition:all .15s;font-family:'DM Sans',sans-serif}
+  .checklist-reset:hover{border-color:var(--red);color:var(--red)}
+
+  /* DOC CARDS */
+  .doc-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+  .doc-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px}
+  .doc-card h3{font-size:.9rem;font-weight:700;margin-bottom:6px;color:var(--sun)}
+  .doc-card p{font-size:.8rem;color:var(--muted);line-height:1.5}
+  .doc-card .doc-warn{font-size:.75rem;color:var(--yellow);margin-top:8px;background:var(--yellow-bg);border-radius:5px;padding:5px 8px}
+
+  /* QUICK REF GLANCE */
+  .glance-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+  @media(max-width:600px){.glance-grid{grid-template-columns:1fr}}
+
+  /* MOBILE OVERLAY */
+  .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:90}
+  @media(max-width:768px){
+    .hamburger{display:flex}
+    .sidebar{position:fixed;left:-var(--sidebar-w);top:56px;height:calc(100vh - 56px);z-index:95;transition:transform .25s;transform:translateX(-100%)}
+    .sidebar.open{transform:translateX(0)}
+    .overlay.open{display:block}
+    main{padding:20px 16px}
+    .cards{grid-template-columns:1fr 1fr}
+    .glance-grid{grid-template-columns:1fr}
+    .calc-input-row{flex-direction:column;align-items:stretch}
+    .calc-input{width:100%}
+  }
+
+  /* WELCOME HERO */
+  .hero{background:linear-gradient(135deg,rgba(245,166,35,.08) 0%,transparent 60%);border:1px solid rgba(245,166,35,.2);border-radius:12px;padding:28px;margin-bottom:28px}
+  .hero h1{font-size:1.8rem;font-weight:700;margin-bottom:6px}
+  .hero p{color:var(--muted);font-size:.9rem;max-width:500px}
+  .hero-sun{font-size:2.5rem;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo"><span>☀️</span> Solar CDG <span class="topbar-sub">Agent SOP</span></div>
+  <button class="hamburger" onclick="toggleSidebar()">☰</button>
+</div>
+
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-section">Overview</div>
+    <a href="#" onclick="show('home')" id="nav-home" class="active"><span class="sidebar-icon">🏠</span> Home</a>
+
+    <div class="sidebar-section">Ameren Illinois</div>
+    <a href="#" onclick="show('ameren-req')" id="nav-ameren-req"><span class="sidebar-icon">⚡</span> Requirements</a>
+    <a href="#" onclick="show('nautilus')" id="nav-nautilus"><span class="sidebar-icon">📋</span> Nautilus Portal Steps</a>
+    <a href="#" onclick="show('ameren-verify')" id="nav-ameren-verify"><span class="sidebar-icon">🔍</span> How to Verify Bill</a>
+
+    <div class="sidebar-section">ComEd</div>
+    <a href="#" onclick="show('comed-req')" id="nav-comed-req"><span class="sidebar-icon">🔌</span> Requirements</a>
+    <a href="#" onclick="show('solstice')" id="nav-solstice"><span class="sidebar-icon">🌿</span> Solstice Portal Steps</a>
+    <a href="#" onclick="show('common-energy')" id="nav-common-energy"><span class="sidebar-icon">🌱</span> Common Energy Portal</a>
+    <a href="#" onclick="show('comed-verify')" id="nav-comed-verify"><span class="sidebar-icon">🔍</span> How to Verify Bill</a>
+
+    <div class="sidebar-section">Shared Workflows</div>
+    <a href="#" onclick="show('docs')" id="nav-docs"><span class="sidebar-icon">📄</span> Qualifying Documents</a>
+    <a href="#" onclick="show('lifeline')" id="nav-lifeline"><span class="sidebar-icon">📞</span> Lifeline Process</a>
+    <a href="#" onclick="show('abe')" id="nav-abe"><span class="sidebar-icon">🔄</span> ABE / Switch Process</a>
+    <a href="#" onclick="show('checklist')" id="nav-checklist"><span class="sidebar-icon">✅</span> Pre-Submission Checklist <span class="badge badge-new">NEW</span></a>
+    <a href="#" onclick="show('docs-workflow')" id="nav-docs-workflow"><span class="sidebar-icon">🗂️</span> Docs Workflow</a>
+  </nav>
+
+  <main>
+
+    <!-- HOME -->
+    <div class="page active" id="page-home">
+      <div class="hero">
+        <div class="hero-sun">☀️</div>
+        <h1>Agent Reference Guide</h1>
+        <p>Your complete SOP for Illinois Community Solar CDG programs. Navigate using the sidebar or quick-access cards below.</p>
+      </div>
+      <div class="alert alert-warn">
+        <span class="alert-icon">⚠️</span>
+        <div><strong>Always use VPN — USA, Chicago location</strong> before accessing any portal or signing any DocuSign documents.</div>
+      </div>
+
+      <div class="cards">
+        <a class="card" onclick="show('ameren-req')">
+          <div class="card-icon">⚡</div>
+          <div class="card-title">Ameren Requirements</div>
+          <div class="card-desc">100%, 57%, and SUNVEST tiers with kWh formulas.</div>
+          <span class="card-arrow">→ View</span>
+        </a>
+        <a class="card" onclick="show('comed-req')">
+          <div class="card-icon">🔌</div>
+          <div class="card-title">ComEd Requirements</div>
+          <div class="card-desc">Solstice and Common Energy eligibility rules.</div>
+          <span class="card-arrow">→ View</span>
+        </a>
+        <a class="card" onclick="show('nautilus')">
+          <div class="card-icon">🚀</div>
+          <div class="card-title">Nautilus Portal</div>
+          <div class="card-desc">Step-by-step application submission for Ameren.</div>
+          <span class="card-arrow">→ View</span>
+        </a>
+        <a class="card" onclick="show('solstice')">
+          <div class="card-icon">🌿</div>
+          <div class="card-title">Solstice Portal</div>
+          <div class="card-desc">Application steps for ComEd customers.</div>
+          <span class="card-arrow">→ View</span>
+        </a>
+        <a class="card" onclick="show('docs')">
+          <div class="card-icon">📄</div>
+          <div class="card-title">Qualifying Documents</div>
+          <div class="card-desc">SSA-1099, W-2, 1040, Paystubs — what to look for.</div>
+          <span class="card-arrow">→ View</span>
+        </a>
+        <a class="card" onclick="show('checklist')">
+          <div class="card-icon">✅</div>
+          <div class="card-title">Pre-Submission Checklist</div>
+          <div class="card-desc">Interactive checklist before any portal submission.</div>
+          <span class="card-arrow">→ View</span>
+        </a>
+        <a class="card" onclick="show('lifeline')">
+          <div class="card-icon">📞</div>
+          <div class="card-title">Lifeline Process</div>
+          <div class="card-desc">Existing accounts, password resets, 3-way calls.</div>
+          <span class="card-arrow">→ View</span>
+        </a>
+        <a class="card" onclick="show('abe')">
+          <div class="card-icon">🔄</div>
+          <div class="card-title">ABE / Switch Process</div>
+          <div class="card-desc">Help customers cancel other farms and switch to ours.</div>
+          <span class="card-arrow">→ View</span>
+        </a>
+        <a class="card" onclick="show('docs-workflow')">
+          <div class="card-icon">🗂️</div>
+          <div class="card-title">Docs Workflow</div>
+          <div class="card-desc">WAVV notes, CDG cases, follow-ups, organization.</div>
+          <span class="card-arrow">→ View</span>
+        </a>
+      </div>
+
+      <!-- kWh Calculator -->
+      <div class="calc-box">
+        <h2>🧮 kWh Savings Calculator</h2>
+        <div class="calc-input-row">
+          <input class="calc-input" type="number" id="kwh-input" placeholder="Enter Annual kWh Usage" oninput="calcKwh()"/>
+          <button class="calc-btn" onclick="calcKwh()">Calculate</button>
+        </div>
+        <div class="calc-results">
+          <div class="calc-result"><div class="calc-result-label">Nautilus 100%</div><div class="calc-result-val" id="r-100">—</div><div class="calc-result-sub">kWh × 1.0 · Full Tier</div></div>
+          <div class="calc-result"><div class="calc-result-label">Nautilus 57%</div><div class="calc-result-val" id="r-57">—</div><div class="calc-result-sub">kWh × 0.57 · Standard</div></div>
+          <div class="calc-result"><div class="calc-result-label">Solstice</div><div class="calc-result-val" id="r-sol">—</div><div class="calc-result-sub">kWh × 1.5 · ComEd</div></div>
+          <div class="calc-result"><div class="calc-result-label">Common Energy</div><div class="calc-result-val" id="r-ce">—</div><div class="calc-result-sub">kWh × 1.37 · ComEd</div></div>
+          <div class="calc-result"><div class="calc-result-label">CE Dual Billing</div><div class="calc-result-val" id="r-dual">—</div><div class="calc-result-sub">kWh × 0.87 · No Docs</div></div>
+          <div class="calc-result"><div class="calc-result-label">SUNVEST</div><div class="calc-result-val" id="r-sun">—</div><div class="calc-result-sub">kWh × 0.90 · Ameren</div></div>
+        </div>
+      </div>
+
+      <!-- Quick Reference -->
+      <div class="glance-grid">
+        <div class="section">
+          <div class="section-title">⚡ Ameren at a Glance</div>
+          <table>
+            <tr><th>Tier</th><th>Multiplier</th><th>Key Rule</th></tr>
+            <tr><td>100%</td><td>× 1.0</td><td>No past due, qualifying docs</td></tr>
+            <tr><td>57%</td><td>× 0.57</td><td>Recent bill only</td></tr>
+            <tr><td>SUNVEST</td><td>× 0.90</td><td>SARP + no deferred amount</td></tr>
+          </table>
+        </div>
+        <div class="section">
+          <div class="section-title">🔌 ComEd at a Glance</div>
+          <table>
+            <tr><th>Portal</th><th>Multiplier</th><th>Key Rule</th></tr>
+            <tr><td>Solstice</td><td>× 1.5</td><td>Past due &lt; $100, no budget billing</td></tr>
+            <tr><td>Common Energy</td><td>× 1.37</td><td>Budget billing OK, has past due</td></tr>
+            <tr><td>CE Dual Billing</td><td>× 0.87</td><td>No qualifying docs fallback</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- AMEREN REQUIREMENTS -->
+    <div class="page" id="page-ameren-req">
+      <div class="page-header">
+        <h1>⚡ Ameren Requirements</h1>
+        <p>Strictly for Ameren Illinois customers only. Requires minimum 3 months as a customer.</p>
+      </div>
+      <div class="alert alert-danger">
+        <span class="alert-icon">🚫</span>
+        <div><strong>STRICTLY FOR AMEREN ILLINOIS CUSTOMERS ONLY.</strong> Minimum 3 months as a customer required before enrollment.</div>
+      </div>
+      <div class="tier-grid">
+        <div class="tier-card tier-100">
+          <h3 style="color:var(--green)">100% — Full Tier</h3>
+          <ul>
+            <li>No budget billing</li>
+            <li>No past due</li>
+            <li>Qualifying documents</li>
+            <li>Recent bill</li>
+          </ul>
+        </div>
+        <div class="tier-card tier-57">
+          <h3 style="color:var(--blue)">57% — Standard Tier</h3>
+          <ul>
+            <li>No budget billing</li>
+            <li>Recent bill only</li>
+          </ul>
+        </div>
+        <div class="tier-card tier-sun">
+          <h3 style="color:var(--sun)">SUNVEST Program</h3>
+          <ul>
+            <li>SARP qualifying docs</li>
+            <li>No deferred amount</li>
+            <li>No past due</li>
+            <li>Budget billing OK ✓</li>
+          </ul>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">kWh Formula by Tier</div>
+        <div class="formula">
+          <div class="formula-title">100% Tier Formula</div>
+          <div class="formula-val">12-month total × 1.0</div>
+          <div class="formula-ex">Example: 10,000 × 1.0 = 10,000 kWh</div>
+        </div>
+        <div class="formula">
+          <div class="formula-title">57% Tier Formula</div>
+          <div class="formula-val">12-month total × 0.57</div>
+          <div class="formula-ex">Example: 10,000 × 0.57 = 5,700 kWh</div>
+        </div>
+        <div class="formula">
+          <div class="formula-title">SUNVEST Tier Formula</div>
+          <div class="formula-val">12-month total × 0.90</div>
+          <div class="formula-ex">Example: 10,000 × 0.90 = 9,000 kWh</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">Special Cases</div>
+        <div class="alert alert-info">
+          <span class="alert-icon">💳</span>
+          <div><strong>Past Due Under $300</strong> If the customer has a past due balance under $300, this is handled on a case-by-case basis. We may be able to pay this for them. Escalate to supervisor before proceeding.</div>
+        </div>
+        <div class="alert alert-info">
+          <span class="alert-icon">🔌</span>
+          <div><strong>Can ComEd Be Submitted in Nautilus?</strong> Yes, as long as the customer has past due (threshold $500), no budget billing, and has qualifying documents.</div>
+        </div>
+        <div class="alert alert-warn">
+          <span class="alert-icon">⚠️</span>
+          <div>For SSA qualifying docs for ComEd in Nautilus, you must ask the customer for their <strong>SSA-1099</strong> (not just the Benefit Verification Letter).</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAUTILUS PORTAL -->
+    <div class="page" id="page-nautilus">
+      <div class="page-header">
+        <h1>📋 Nautilus Portal Steps</h1>
+        <p>Application submission steps for Ameren Illinois customers.</p>
+      </div>
+      <div class="alert alert-danger">
+        <span class="alert-icon">🔒</span>
+        <div><strong>Always enable VPN (USA, Chicago)</strong> before starting this process, especially before DocuSign.</div>
+      </div>
+      <div class="portal-link">
+        <span class="portal-link-label">🔗 Portal</span>
+        <a href="https://enrollment.nautilussolar.com/?repid=90150407&attcode=ONE" target="_blank">https://enrollment.nautilussolar.com/?repid=90150407&attcode=ONE</a>
+      </div>
+      <div class="section">
+        <div class="section-title">🔑 Account & Password Setup</div>
+        <div class="pw-box">
+          <div class="pw-label">Customer Email</div>
+          <div style="font-size:.85rem;margin-bottom:10px;color:var(--text)">Use the customer's legitimate email from Opportunities/Contacts.<br>If none: <span style="color:var(--yellow)">firstname+lastname@gmail.com</span></div>
+          <div class="pw-label">Nautilus Password</div>
+          <div class="pw-val">Peanut123!</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">📋 Portal Navigation Steps</div>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-body">Enter the customer's <strong>5-digit ZIP code</strong>. Select <strong>Ameren Illinois</strong> if prompted with choices.</div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-body">When asked for utility email/password, just click <strong>Continue</strong>.<br>Use: <span style="font-family:'DM Mono',monospace;color:var(--yellow)">test123@gmail.com / Peanut123!</span></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-body">From the pop-up choices, select <strong>"Enter Utility Details Manually"</strong>.</div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-body">Enter the customer's <strong>service address</strong> from the utility bill.</div></div>
+          <div class="step"><div class="step-num">5</div><div class="step-body">Enter the <strong>Account Number</strong> (Utility Number) from the utility bill.</div></div>
+          <div class="step"><div class="step-num">6</div><div class="step-body">Enter the <strong>Meter Number</strong> from the utility bill.</div></div>
+          <div class="step"><div class="step-num">7</div><div class="step-body">For <strong>Username</strong>: use the customer's email from Opportunities. For phone: use number from Opportunities/Contacts.</div></div>
+          <div class="step"><div class="step-num">8</div><div class="step-body">
+            <strong>Low-to-Moderate Income Question</strong> — Choose based on tier:<br><br>
+            <div class="alert alert-info" style="margin-bottom:8px"><span class="alert-icon">🔵</span><div><strong>57% Tier:</strong> Choose the first option ("I am not qualified / Thank you"). Upload: Bill (image/PDF) + No Past Due screenshot.</div></div>
+            <div class="alert alert-success"><span class="alert-icon">🟢</span><div><strong>100% Tier:</strong> Choose the second option. Upload: Bill PDF/image + No Past Due image + qualifying documents (W-2, SSA-1099, 1040, or Paystub).</div></div>
+          </div></div>
+          <div class="step"><div class="step-num">9</div><div class="step-body"><strong>DocuSign</strong>: Confirm VPN is ON (USA, Chicago). Accept Terms & Conditions and complete CAPTCHA.</div></div>
+          <div class="step"><div class="step-num">10</div><div class="step-body">In the signing document, click <strong>Continue → required field → type full name</strong> (e.g., Charienel Jamis). Repeat for the second signature area.</div></div>
+          <div class="step"><div class="step-num">11</div><div class="step-body">Wait for the <strong>Thank You / Congratulations page</strong>. Application is complete! ✅</div></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">🌞 SUNVEST Submission (Separate Portal)</div>
+        <div class="portal-link">
+          <span class="portal-link-label">🔗 Portal</span>
+          <a href="https://sunvest.powermarket.io/login.html" target="_blank">https://sunvest.powermarket.io/login.html</a>
+        </div>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-body">Log in to the <strong>SUNVEST portal</strong> using the given credentials.</div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-body">Click <strong>Customer → Ameren Nautilus → Create User</strong>.</div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-body">Enter all required contact info, upload the customer's <strong>utility bill</strong> and their <strong>qualifying documents</strong>.</div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-body">Ensure <strong>VPN is ON (USA, Chicago)</strong> before proceeding to DocuSign.</div></div>
+          <div class="step"><div class="step-num">5</div><div class="step-body">Click <strong>Sign and Adopt</strong>. You will be redirected to the Congratulations page. ✅</div></div>
+        </div>
+      </div>
+      <div class="alert alert-success">
+        <span class="alert-icon">📊</span>
+        <div><strong>After Submission — Update Opportunities</strong><br>After successful submission: Drag/Drop the opportunity to "Signed Up" status. Always update status as: WON · OPEN · LOST</div>
+      </div>
+    </div>
+
+    <!-- AMEREN VERIFY BILL -->
+    <div class="page" id="page-ameren-verify">
+      <div class="page-header">
+        <h1>🔍 Ameren — Verify the Bill</h1>
+        <p>What to check on the bill and how to verify past due status.</p>
+      </div>
+      <div class="section">
+        <div class="section-title">🔍 Check for Budget Billing</div>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-body">Open the utility bill PDF. Press <strong>CTRL + F</strong>.</div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-body">Search for the phrase: <span style="font-family:'DM Mono',monospace;color:var(--yellow)">"budget billing"</span></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-body">If found — the customer has budget billing. <strong>Only SUNVEST allows budget billing.</strong> 100% and 57% tiers do not qualify.</div></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">💵 Check for Past Due (Ameren Guest Pay)</div>
+        <div class="portal-link">
+          <span class="portal-link-label">🔗 Link</span>
+          <a href="https://www.ameren.com/account/guest-pay/guest-pay-verify/acn" target="_blank">https://www.ameren.com/account/guest-pay/guest-pay-verify/acn</a>
+        </div>
+        <div class="alert alert-info">
+          <span class="alert-icon">ℹ️</span>
+          <div>Always visit this link, even if no past due appears on the bill — for double verification.</div>
+        </div>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-body">Open the link above. Click <strong>"Use Account Number"</strong>.</div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-body">Enter the <strong>Account Number</strong> and <strong>5-digit ZIP code</strong> from the utility bill.</div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-body">Check the dashboard for current balance and any past due amounts.</div></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">📋 What to Look For on the Bill</div>
+        <table>
+          <tr><th>Program/Credit</th><th>What It Means</th></tr>
+          <tr><td>LIHEAP</td><td>Low Income Home Energy Assistance Program</td></tr>
+          <tr><td>PIPP</td><td>Percentage of Income Payment Plan</td></tr>
+          <tr><td>Energy Assistance Credit</td><td>Energy Assistance Program / Energy Affordability Credit</td></tr>
+          <tr><td>Low Income Credit Tier</td><td>Tier 2, 3, or 4 — indicates low-income designation</td></tr>
+          <tr><td>Bill Date</td><td>Verify the bill is recent before submitting</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- COMED REQUIREMENTS -->
+    <div class="page" id="page-comed-req">
+      <div class="page-header">
+        <h1>🔌 ComEd Requirements</h1>
+        <p>Strictly for ComEd customers. No minimum months required as a customer.</p>
+      </div>
+      <div class="alert alert-danger">
+        <span class="alert-icon">🚫</span>
+        <div><strong>STRICTLY FOR COMED CUSTOMERS ONLY.</strong> No minimum tenure required.</div>
+      </div>
+      <div class="tier-grid">
+        <div class="tier-card tier-100">
+          <h3 style="color:var(--green)">✅ Solstice Requirements</h3>
+          <ul>
+            <li>No budget billing</li>
+            <li>No past due exceeding $100</li>
+            <li>Qualifying documents required</li>
+            <li>Recent utility bill required</li>
+          </ul>
+        </div>
+        <div class="tier-card tier-57">
+          <h3 style="color:var(--blue)">🌱 Common Energy Requirements</h3>
+          <ul>
+            <li>Has budget billing ✓ (allowed)</li>
+            <li>Has past due — threshold: current charges × 3</li>
+            <li>Has qualifying documents</li>
+          </ul>
+        </div>
+      </div>
+      <div class="alert alert-warn">
+        <span class="alert-icon">⚠️</span>
+        <div><strong>Past due over $100?</strong> Case-by-case. We may pay it — but only if kWh is at least <strong>6,000 kWh</strong>.</div>
+      </div>
+      <div class="alert alert-info">
+        <span class="alert-icon">💡</span>
+        <div><strong>No qualifying docs?</strong> Customer can still be enrolled in Common Energy as <strong>Dual Billing</strong>, which is more complex. kWh multiplier becomes × 0.87.</div>
+      </div>
+      <div class="section">
+        <div class="section-title">kWh Formulas</div>
+        <div class="alert alert-info" style="margin-bottom:12px"><span class="alert-icon">📐</span><div><strong>Always total the kWh for the past 12 months!</strong></div></div>
+        <div class="formula">
+          <div class="formula-title">Solstice (ComEd) — 12 Months Complete</div>
+          <div class="formula-val">Total kWh × 1.5</div>
+          <div class="formula-ex">Example: 10,000 × 1.5 = 15,000 kWh</div>
+        </div>
+        <div class="formula">
+          <div class="formula-title">Solstice — Less Than 12 Months (Average Method)</div>
+          <div class="formula-val">Total ÷ Months × 12 × 1.5</div>
+          <div class="formula-ex">Example: (50+100+200+100+300) = 750 ÷ 5 = 150 × 12 = 1,800 × 1.5 = 2,700 kWh</div>
+        </div>
+        <div class="formula">
+          <div class="formula-title">Common Energy Formula</div>
+          <div class="formula-val">Total kWh × 1.37</div>
+          <div class="formula-ex">137% of annual usage</div>
+        </div>
+        <div class="formula">
+          <div class="formula-title">Common Energy — Dual Billing</div>
+          <div class="formula-val">Total kWh × 0.87</div>
+          <div class="formula-ex">No qualifying docs fallback</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SOLSTICE PORTAL -->
+    <div class="page" id="page-solstice">
+      <div class="page-header">
+        <h1>🌿 Solstice Portal Steps</h1>
+        <p>Step-by-step guide for submitting ComEd applications through Solstice.</p>
+      </div>
+      <div class="alert alert-danger">
+        <span class="alert-icon">🔒</span>
+        <div><strong>Enable VPN (USA, Chicago)</strong> before DocuSign signing.</div>
+      </div>
+      <div class="portal-link">
+        <span class="portal-link-label">🔗 Portal</span>
+        <a href="https://app.solstice.us/ref/ONEENERGY/JTolla09040" target="_blank">https://app.solstice.us/ref/ONEENERGY/JTolla09040</a>
+      </div>
+      <div class="section">
+        <div class="section-title">🔑 Password Format — Solstice</div>
+        <div class="pw-box">
+          <div class="pw-label">Solstice Password Structure</div>
+          <div class="pw-val">Capslock First Initial + Lowercase Surname + 123!</div>
+          <div style="font-size:.78rem;color:var(--muted);margin-top:6px">Example: <span style="color:var(--yellow);font-family:'DM Mono',monospace">Cjamis123!</span></div>
+        </div>
+        <div class="alert alert-warn">
+          <span class="alert-icon">ℹ️</span>
+          <div>Solstice cannot accept the standard Peanut123! password. Use the format above instead.</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">📋 Portal Steps</div>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-body">Fill in: <strong>First Name, Last Name, Email, Phone Number</strong>, and the Solstice password (e.g., Cjamis123!).</div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-body">Leave the <strong>Referral Code</strong> section blank. Check all <strong>3 agreement boxes</strong>.</div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-body">Upload the <strong>recent utility bill</strong>. The portal will auto-calculate the estimated 12-month kWh usage. Click <strong>Next</strong>.</div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-body">Double-check the <strong>ZIP code and service address</strong>. Continue until you reach the income page.</div></div>
+          <div class="step"><div class="step-num">5</div><div class="step-body">When asked for <strong>estimated annual salary</strong>, enter 0. Fill in all other required fields.</div></div>
+          <div class="step"><div class="step-num">6</div><div class="step-body">Select and upload the customer's <strong>qualifying documents</strong> (LIHEAP, Medicaid, Tax Return, W-2, SSA, Paystub, Lifeline, etc.). Click Next even if the portal gives a "thank you" message.</div></div>
+          <div class="step"><div class="step-num">7</div><div class="step-body"><strong>DocuSign:</strong> Confirm VPN is active. Click <strong>Start → Sign Area → Sign and Adopt</strong>. Repeat for the second signature area.</div></div>
+          <div class="step"><div class="step-num">8</div><div class="step-body">Click <strong>Finish</strong>. You will be redirected to the <strong>Congratulations page</strong>. ✅</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMMON ENERGY PORTAL -->
+    <div class="page" id="page-common-energy">
+      <div class="page-header">
+        <h1>🌱 Common Energy Portal</h1>
+        <p>For customers with budget billing and/or high past due.</p>
+      </div>
+      <div class="alert alert-info">
+        <span class="alert-icon">💡</span>
+        <div><strong>When to use Common Energy:</strong> Customer has budget billing, has past due, and/or has qualifying docs. This portal accepts what Solstice does not.</div>
+      </div>
+      <div class="portal-link">
+        <span class="portal-link-label">🔗 Portal</span>
+        <a href="https://affiliate.my.commonenergy.us/onboarding/step1?affiliate=Oes79" target="_blank">https://affiliate.my.commonenergy.us/onboarding/step1?affiliate=Oes79</a>
+      </div>
+      <div class="alert alert-info" style="margin-bottom:16px">
+        <span class="alert-icon">ℹ️</span>
+        <div><strong>Affiliate ID:</strong> Found at the end of the portal link: <span style="font-family:'DM Mono',monospace;color:var(--yellow)">Oes79</span></div>
+      </div>
+      <div class="section">
+        <div class="section-title">📋 Detailed Portal Submission Steps</div>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-body">Enter the customer's <strong>5-digit ZIP code</strong>. Select <strong>ComEd</strong> when prompted.</div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-body">Choose <strong>Residential, Commercial and Low to Moderate Income</strong>. Select <strong>Low to Moderate Income</strong> and click <strong>OK</strong> until you reach the customer information page.</div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-body">Enter customer's <strong>First Name, Last Name, Email, and Phone Number</strong> as requested on the form.</div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-body">Enter utility information from the customer's bill:<br><br>• Customer's Name on Utility Bill<br>• Account Number<br>• Meter Number<br>• Electric Choice ID<br>• kWh (Last Year's Usage)<br>• Service Address</div></div>
+          <div class="step"><div class="step-num">5</div><div class="step-body"><strong>Upload Page 1 of Utility Bill:</strong> Attach PDF where Account Number, Customer's Name, and ZIP Code are visible.</div></div>
+          <div class="step"><div class="step-num">6</div><div class="step-body"><strong>Upload Page 2 of Utility Bill:</strong> Attach PDF where Meter Number and Electric Choice ID are visible.</div></div>
+          <div class="step"><div class="step-num">7</div><div class="step-body"><strong>Upload Qualifying Documents:</strong> Attach the customer's qualifying documentation as requested.</div></div>
+          <div class="step"><div class="step-num">8</div><div class="step-body"><strong>DocuSign Process:</strong> Ensure <strong>VPN is ON (USA, Chicago)</strong>. Type your full name and sign where required. Click <strong>Continue → I Agree</strong>.</div></div>
+          <div class="step"><div class="step-num">9</div><div class="step-body">Check the box authorizing Common Energy to act as your Agent and click <strong>Next</strong>.</div></div>
+          <div class="step"><div class="step-num">10</div><div class="step-body">You'll see <strong>"Your Enrollment is almost complete"</strong> — this means the next step is the 3-way welcome call.</div></div>
+          <div class="step"><div class="step-num">11</div><div class="step-body"><strong>Post-Submission:</strong> Call the customer and brief them on their inputs (contact info, name, email, phone number) and confirm they understand Common Energy.</div></div>
+          <div class="step"><div class="step-num">12</div><div class="step-body">After successful welcome call, update status to <strong>"Sign Up"</strong>. The total kWh will be multiplied by <strong>137% (1.37)</strong>.</div></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">📞 3-Way Welcome Call Script</div>
+        <div class="alert alert-info" style="margin-bottom:12px"><span class="alert-icon">ℹ️</span><div>The Common Energy representative will ask the customer these 7 questions. Ensure the customer responds correctly.</div></div>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-body"><strong>CE Rep asks:</strong> "Do you currently have budget billing or average monthly billing listed on your utility bill?"<br><br><em style="color:var(--muted)">CE Disclaimer: Budget billing may delay savings. Suggest ending it to avoid overpaying.</em><br><strong>Customer responds:</strong> "I understand."</div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-body"><strong>CE Rep asks:</strong> "Do you understand you are enrolling in a state program supporting a local community solar project and helping lower pollution in the community?"<br><strong>Customer responds:</strong> "Yes!"</div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-body"><strong>CE Rep asks:</strong> "Do you understand that the program has no cost to enroll and no cost to cancel?"<br><strong>Customer responds:</strong> "Yes!"</div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-body"><strong>CE Rep asks:</strong> "Do you understand that as part of the program, you will receive a credit each month on your electricity bill, lowering your total cost?"<br><strong>Customer responds:</strong> "Yes!"</div></div>
+          <div class="step"><div class="step-num">5</div><div class="step-body"><strong>CE Rep asks:</strong> "Do you understand that you will continue paying your utility bill, and this program creates savings through a credit with a discounted charge?"<br><strong>Customer responds:</strong> "Yes!"</div></div>
+          <div class="step"><div class="step-num">6</div><div class="step-body"><strong>CE Rep asks:</strong> "Do you understand that your savings will begin 1–3 months after the community solar project is live and generating credits?"<br><strong>Customer responds:</strong> "Yes!"</div></div>
+          <div class="step"><div class="step-num">7</div><div class="step-body"><strong>CE Rep asks:</strong> "Did the sales representative who helped you enroll explain that they are working on behalf of Common Energy?"<br><strong>Customer responds:</strong> "Yes!" — <em style="color:var(--muted)">CE Rep closing: "Perfect! Everything looks good. You'll receive a follow-up call to confirm enrollment."</em></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMED VERIFY BILL -->
+    <div class="page" id="page-comed-verify">
+      <div class="page-header">
+        <h1>🔍 ComEd — Verify the Bill</h1>
+        <p>Steps to check budget billing and past due for ComEd customers.</p>
+      </div>
+      <div class="section">
+        <div class="section-title">🔍 Check for Budget Billing</div>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-body">Open the utility bill. Press <strong>CTRL + F</strong>.</div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-body">Search: <span style="font-family:'DM Mono',monospace;color:var(--yellow)">"budget billing"</span></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-body">If found → customer has budget billing → route to <strong>Common Energy</strong> (not Solstice).</div></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">💵 Check for Past Due (ComEd Guest Pay)</div>
+        <div class="portal-link">
+          <span class="portal-link-label">🔗 Link</span>
+          <a href="https://secure.comed.com/payments/payonline/guest" target="_blank">https://secure.comed.com/payments/payonline/guest</a>
+        </div>
+        <div class="alert alert-info">
+          <span class="alert-icon">ℹ️</span>
+          <div>Always check even if no past due shows on the bill — for double verification.</div>
+        </div>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-body">Click <strong>"Continue as a Guest"</strong>.</div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-body">Select <strong>"Account and Zip Code"</strong>. Enter the Account Number and 5-digit ZIP code from the bill.</div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-body">Review the billing dashboard for current balance and any past due amounts.</div></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">📋 What to Look For on the Bill</div>
+        <table>
+          <tr><th>Program/Credit</th><th>What It Means</th></tr>
+          <tr><td>LIHEAP</td><td>Low Income Home Energy Assistance Program</td></tr>
+          <tr><td>PIPP</td><td>Percentage of Income Payment Plan</td></tr>
+          <tr><td>Energy Assistance</td><td>Energy Assistance Program / Energy Affordability Credit</td></tr>
+          <tr><td>Bill Date</td><td>Verify the bill is recent</td></tr>
+        </table>
+      </div>
+      <div class="section">
+        <div class="section-title">📝 Register ComEd Account for Customer</div>
+        <div class="portal-link">
+          <span class="portal-link-label">🔗 Link</span>
+          <a href="https://secure.comed.com/accounts/registration/find-account/by-personal" target="_blank">https://secure.comed.com/accounts/registration/find-account/by-personal</a>
+        </div>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-body">Click <strong>"Register Now"</strong> and choose to register using <strong>Account Number and ZIP Code</strong>.</div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-body">Enter the customer's <strong>Account Number</strong> and <strong>ZIP Code</strong>.</div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-body"><strong>Scenario 1: Account not associated with any existing account</strong><br><br>• Create a new account using your <strong>atomic mail</strong><br>• Proceed with needed actions: Get recent utility bill, Set up payment agreement, Cancel budget billing</div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-body"><strong>Scenario 2: Account exists with customer's associated email</strong><br><br>• Must call the customer<br>• Customer will need to provide access or you'll need to guide them through getting recent utility bill, setting up payment agreement, canceling budget billing</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUALIFYING DOCS -->
+    <div class="page" id="page-docs">
+      <div class="page-header">
+        <h1>📄 Qualifying Documents</h1>
+        <p>Required income documentation for 100% Ameren and Solstice ComEd tiers.</p>
+      </div>
+      <div class="alert alert-warn">
+        <span class="alert-icon">⚠️</span>
+        <div><strong>IMPORTANT:</strong> For SSA qualifying docs, you MUST ask the customer for their <strong>SSA-1099</strong> (not just the Benefit Verification Letter).</div>
+      </div>
+      <div class="doc-cards">
+        <div class="doc-card">
+          <h3>SSA-1099</h3>
+          <p>Social Security benefits — shows annual benefit amount. Customer is receiving Social Security.</p>
+          <div class="doc-warn">⚠️ ALWAYS LOOK FOR: Annual Benefit / Gross Income<br><br>🔴 REQUIRED: Must ask customer for SSA-1099, not just Benefit Verification Letter</div>
+        </div>
+        <div class="doc-card">
+          <h3>W-2</h3>
+          <p>Standard Wage and Tax Statement. For regularly employed customers.</p>
+          <div class="doc-warn">⚠️ ALWAYS LOOK FOR: Wages / Gross Income</div>
+        </div>
+        <div class="doc-card">
+          <h3>1040</h3>
+          <p>Full Federal Tax Return. For couples filing jointly or individual filers.</p>
+          <div class="doc-warn">⚠️ ALWAYS LOOK FOR: Total / Adjusted Gross Income (AGI)</div>
+        </div>
+        <div class="doc-card">
+          <h3>PAYSTUB</h3>
+          <p>Alternative income verification. At least 2 weeks of the cutoff date must be visible on the stub.</p>
+          <div class="doc-warn">⚠️ Verify the cutoff date is clearly shown</div>
+        </div>
+        <div class="doc-card">
+          <h3>Housing Authority Contract</h3>
+          <p>Amendment to Housing Assistance Payment (HAP) Contract showing public housing acceptance.</p>
+          <div class="doc-warn">⚠️ ALWAYS LOOK FOR: Contract dates, resident count, bedroom count</div>
+        </div>
+        <div class="doc-card">
+          <h3>SNAP Award Letter</h3>
+          <p>Official letter from Department of Human Services approving SNAP benefits.</p>
+          <div class="doc-warn">⚠️ ALWAYS LOOK FOR: Approval date, household size, benefit amount</div>
+        </div>
+        <div class="doc-card">
+          <h3>LIHEAP Award Letter</h3>
+          <p>Letter showing annual LIHEAP benefit amount and account details.</p>
+          <div class="doc-warn">⚠️ ALWAYS LOOK FOR: Annual benefit, account number, service address</div>
+        </div>
+        <div class="doc-card">
+          <h3>SSA Benefit Verification</h3>
+          <p>Social Security Administration letter showing monthly disability benefits.</p>
+          <div class="doc-warn">⚠️ ALWAYS LOOK FOR: Monthly benefit amount, recipient name</div>
+        </div>
+        <div class="doc-card">
+          <h3>Medical Benefits Letter</h3>
+          <p>Notice of Decision approving Medical/Medicaid benefits.</p>
+          <div class="doc-warn">⚠️ ALWAYS LOOK FOR: Approval date, effective date, member ID</div>
+        </div>
+        <div class="doc-card">
+          <h3>Utility Bill w/ Discount</h3>
+          <p>Utility bill showing Low Income Discount Credit (e.g., People's Gas LMI).</p>
+          <div class="doc-warn">⚠️ ALWAYS LOOK FOR: "Low Income Discount" line item and percentage</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">🎯 Qualifying Programs (No Docs Available)</div>
+        <div class="alert alert-info">
+          <span class="alert-icon">ℹ️</span>
+          <div>If no qualifying income documents are available, proceed with Lifeline creation using these programs:<br><br>
+          <strong>SNAP Food Assistance · Medicaid Healthcare Assistance · SSI Supplemental Security Income</strong><br><br>
+          <strong>Required from customer:</strong><br>
+          • Last 4 digits of SSN<br>• Date of Birth<br>• Rep confirms address<br>• Rep verbally confirms annual salary</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">💰 Payment Arrangement</div>
+        <div class="alert alert-success">
+          <span class="alert-icon">✅</span>
+          <div><strong>Eligible:</strong> Credit ($1,000) + Past Due ($1,000) → Can pay via arrangement</div>
+        </div>
+        <div class="alert alert-info">
+          <span class="alert-icon">📅</span>
+          <div><strong>Extend due date:</strong> From April 10 → April 17 (example)</div>
+        </div>
+        <div class="alert alert-warn">
+          <span class="alert-icon">⚠️</span>
+          <div><strong>Not eligible?</strong> Handle as case-by-case scenario.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIFELINE -->
+    <div class="page" id="page-lifeline">
+      <div class="page-header">
+        <h1>📞 Lifeline Process</h1>
+        <p>Complete workflow for new Lifeline applications and existing account management.</p>
+      </div>
+      <div class="portal-link">
+        <span class="portal-link-label">🔗 Portal</span>
+        <a href="https://getinternet.gov/apply?id=nv_flow&ln=RW5nbGlzaA%3D%3D" target="_blank">https://getinternet.gov/apply</a>
+      </div>
+      <div class="alert alert-info">
+        <span class="alert-icon">ℹ️</span>
+        <div><strong>Before starting:</strong> Make sure you have the customer's date of birth, last 4 digits of SSN, and know which qualifying program they participate in (SNAP/Medicaid/Social Security).<br><br>
+        <strong>Required Information:</strong><br>
+        • Date of Birth · Last 4 digits of SSN · Qualifying Program<br>• Full Legal Name · Complete Home Address</div>
+      </div>
+      <div class="section">
+        <div class="section-title">🆕 New Lifeline Application Process</div>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-body">Enter customer's personal information: First and Last Name, Date of Birth, Last 4 of SSN, Complete Street Address (include Apt/Unit if applicable), City, State (IL), ZIP Code.</div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-body">Select <strong>"No, I qualify myself"</strong> when asked about qualification method.</div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-body">Create account credentials:<br>• <strong>Username:</strong> Customer's email from GHL contacts<br>• <strong>Password:</strong> Format: Cjamis123! (First initial + Last name + 123!)<br>• <strong>Phone:</strong> Number from GHL contacts<br>• <strong>Email:</strong> Copy the username<br>• Click "I agree to terms and conditions" · Complete CAPTCHA</div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-body">If customer has no existing Lifeline: Proceed to start application and select the qualifying program the customer participates in.</div></div>
+          <div class="step"><div class="step-num">5</div><div class="step-body">Enter customer initials and full name:<br>• <strong>Initials:</strong> First and last name initials (e.g., CJ)<br>• <strong>Full Name:</strong> Complete name (e.g., Charienel Jamis)<br>• Click Next/Continue</div></div>
+          <div class="step"><div class="step-num">6</div><div class="step-body">When approved: You'll see "You're approved to get your lifeline benefit."<br><br>Document this, go to homepage, and record sign-up date and expiration date. Ensure status shows "Qualified".</div></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">⚠️ Existing Lifeline Scenarios</div>
+        <div class="alert alert-warn">
+          <span class="alert-icon">1</span>
+          <div><strong>"Our records show that you already have lifeline":</strong> Document this, go to homepage, and record sign-up date and "already receive lifeline" status.</div>
+        </div>
+        <div class="alert alert-warn">
+          <span class="alert-icon">2</span>
+          <div><strong>"Error: Our records show that you already exist in our system":</strong> Call the customer or use the existing account recovery process below.</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">🔑 Customer Has an Existing Lifeline Account</div>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-body">Go to the <strong>Contact List in GHL</strong> and copy the customer's email address.</div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-body">Open the <strong>Sign In section</strong> of the Lifeline Portal. Click <strong>"Forgot Username"</strong> and paste the email.</div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-body">Check portal response: ✅ Email exists → proceed to step 4 · ❌ Email does not exist → call the customer directly.</div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-body">Call the customer and inform them you will <strong>reset their password</strong>.</div></div>
+          <div class="step"><div class="step-num">5</div><div class="step-body">Click <strong>"Forgot Password"</strong> in the portal.</div></div>
+          <div class="step"><div class="step-num">6</div><div class="step-body">Ask customer for the <strong>verification code</strong> sent to their email.</div></div>
+          <div class="step"><div class="step-num">7</div><div class="step-body">Enter the code and set a new password:<br><div class="pw-box" style="margin-top:8px"><div class="pw-label">Password Format</div><div class="pw-val">Mharper123!</div><div style="font-size:.75rem;color:var(--muted);margin-top:4px">Uppercase + Lowercase + Numbers + Special Character</div></div></div></div>
+          <div class="step"><div class="step-num">8</div><div class="step-body">Log in and proceed with account verification / application continuation.</div></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">📞 Customer Doesn't Know Their Lifeline Email</div>
+        <div class="alert alert-warn" style="margin-bottom:12px">
+          <span class="alert-icon">⚠️</span>
+          <div>The "Forgot Username / Forgot Password" flow will NOT work if the customer doesn't know their email. Use the 3-way call process below.</div>
+        </div>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-body">Inform the customer you will contact <strong>Lifeline Support</strong> to recover their account.</div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-body">Initiate a <strong>3-way call</strong> with a Lifeline representative while the customer is on the line.</div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-body">The Lifeline rep will ask verification questions (full name, address, DOB, last 4 of SSN). <strong>Let the customer answer directly</strong> — do not answer for them.</div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-body">Once verified, the Lifeline rep will: Provide the correct email/username, OR help update the account details and password.</div></div>
+          <div class="step"><div class="step-num">5</div><div class="step-body">After recovery: Log in, verify and update the email (make sure it's one the customer can access), and proceed with the normal workflow.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABE -->
+    <div class="page" id="page-abe">
+      <div class="page-header">
+        <h1>🔄 ABE / Switch Process</h1>
+        <p>How to help a customer cancel their existing enrollment and switch to our 60% discount program.</p>
+      </div>
+      <div class="alert alert-success">
+        <span class="alert-icon">🌟</span>
+        <div><strong>If a customer is already enrolled in another solar farm</strong> — negotiate via ABE. Help them cancel and switch to our <strong>60% discount program</strong>.</div>
+      </div>
+      <div class="section">
+        <div class="section-title">📋 ABE Requirements</div>
+        <div class="tier-card" style="max-width:300px;margin-bottom:16px">
+          <ul>
+            <li>Individual / Government-issued ID</li>
+            <li>Full SSN (Social Security Number)</li>
+            <li>Date of Birth</li>
+          </ul>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">🖥️ ABE Portal Steps</div>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-body">Go to <strong>"Manage My Case"</strong> (if already registered/logged in).</div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-body">Enter the customer's <strong>Date of Birth</strong>.</div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-body">Enter the customer's <strong>Full SSN</strong>.</div></div>
+        </div>
+        <div class="alert alert-info" style="margin-top:12px">
+          <span class="alert-icon">📞</span>
+          <div><strong>SOP:</strong> Call IDHS if qualifying documents are needed during the ABE process.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHECKLIST -->
+    <div class="page" id="page-checklist">
+      <div class="page-header">
+        <h1>✅ Pre-Submission Checklist <span class="badge badge-new">NEW</span></h1>
+        <p>Click each item to mark it complete before submitting any application. Reset per customer.</p>
+      </div>
+      <div class="alert alert-warn">
+        <span class="alert-icon">⚠️</span>
+        <div>Complete <strong>every item</strong> before submitting to either Nautilus or Solstice portal.</div>
+      </div>
+      <div class="checklist-progress">
+        <div class="progress-text" id="checklist-count">0 / 12 completed</div>
+        <div class="progress-bar"><div class="progress-fill" id="checklist-bar" style="width:0%"></div></div>
+      </div>
+      <div class="checklist" id="checklist">
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">kWh for last 12 months totaled and calculated</div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">No budget billing confirmed (CTRL+F check)</div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">Past due verified via utility portal guest pay link</div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">Qualifying document obtained (SSA-1099 / W-2 / 1040 / Paystub)</div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">Gross / Total Income identified from document</div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">Recent utility bill obtained and verified</div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">Customer email confirmed (legitimate, from Opportunities)</div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">Account created or verified in portal</div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">VPN enabled — USA, Chicago location confirmed</div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">LIHEAP / PIPP / Energy Assistance checked on bill</div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">Notes updated with status and required docs</div></div>
+        <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">Opportunity status updated (LOST / OPEN / WON)</div></div>
+      </div>
+      <button class="checklist-reset" onclick="resetChecklist()">↺ Reset Checklist</button>
+    </div>
+
+    <!-- DOCS WORKFLOW -->
+    <div class="page" id="page-docs-workflow">
+      <div class="page-header">
+        <h1>🗂️ Docs Workflow</h1>
+        <p>How to handle documents after they are acquired, and what to do for each case type.</p>
+      </div>
+      <div class="section">
+        <div class="section-title">🗂️ Check Notes First</div>
+        <div class="alert alert-success">
+          <span class="alert-icon">✅</span>
+          <div><strong>Notes say "WAVV only"</strong> → Ready to submit. Just double-check past due and all requirements before proceeding.</div>
+        </div>
+        <div class="alert alert-info">
+          <span class="alert-icon">📌</span>
+          <div><strong>Notes say "CDG needed / no qualified docs"</strong> → Notify rep, add note with required docs, put in follow-up. Rep will call back.</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">📁 Always Document & Organize Everything</div>
+        <table>
+          <tr><th>Document Type</th><th>Action Required</th></tr>
+          <tr><td>Utility Bill</td><td>Save and label clearly per customer</td></tr>
+          <tr><td>SSA-1099 / W-2 / 1040</td><td>Save income documentation with customer name</td></tr>
+          <tr><td>Paystubs</td><td>Ensure at least 2 weeks + cutoff date visible</td></tr>
+          <tr><td>Notes</td><td>Update with status and required docs</td></tr>
+          <tr><td>Opportunities</td><td>Drag to correct status — LOST / OPEN / WON</td></tr>
+        </table>
+      </div>
+      <div class="section">
+        <div class="section-title">📊 Opportunity Status Guide</div>
+        <div class="tier-grid">
+          <div class="tier-card tier-100">
+            <h3 style="color:var(--green)">WON</h3>
+            <p style="font-size:.82rem;color:var(--muted)">Application submitted successfully. Drag to Signed Up.</p>
+          </div>
+          <div class="tier-card tier-57">
+            <h3 style="color:var(--blue)">OPEN</h3>
+            <p style="font-size:.82rem;color:var(--muted)">Still in progress — awaiting docs or follow-up.</p>
+          </div>
+          <div class="tier-card" style="border-color:#FF5F5F44">
+            <h3 style="color:var(--red)">LOST</h3>
+            <p style="font-size:.82rem;color:var(--muted)">Customer not eligible or declined. Document reason.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  function show(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    document.getElementById('nav-' + page).classList.add('active');
+    window.scrollTo(0, 0);
+    // close mobile sidebar
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('open');
+    return false;
+  }
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('open');
+  }
+
+  function calcKwh() {
+    const val = parseFloat(document.getElementById('kwh-input').value);
+    const fmt = n => isNaN(n) ? '—' : Math.round(n).toLocaleString();
+    document.getElementById('r-100').textContent = fmt(val * 1.0);
+    document.getElementById('r-57').textContent = fmt(val * 0.57);
+    document.getElementById('r-sol').textContent = fmt(val * 1.5);
+    document.getElementById('r-ce').textContent = fmt(val * 1.37);
+    document.getElementById('r-dual').textContent = fmt(val * 0.87);
+    document.getElementById('r-sun').textContent = fmt(val * 0.90);
+  }
+
+  function toggleCheck(el) {
+    el.classList.toggle('checked');
+    el.querySelector('.check-box').textContent = el.classList.contains('checked') ? '✓' : '';
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const items = document.querySelectorAll('.checklist-item');
+    const checked = document.querySelectorAll('.checklist-item.checked').length;
+    document.getElementById('checklist-count').textContent = checked + ' / ' + items.length + ' completed';
+    document.getElementById('checklist-bar').style.width = (checked / items.length * 100) + '%';
+  }
+
+  function resetChecklist() {
+    document.querySelectorAll('.checklist-item').forEach(el => {
+      el.classList.remove('checked');
+      el.querySelector('.check-box').textContent = '';
+    });
+    updateProgress();
+  }
+</script>
+</body>
+</html>
